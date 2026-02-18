@@ -1,0 +1,33 @@
+replicaCount: 1
+
+image:
+  repository: ghcr.io/opstrails/kubernetes-operator
+  tag: ""  # Defaults to chart appVersion
+  pullPolicy: IfNotPresent
+
+opstrails:
+  # API key for OpsTrails (required)
+  # Can also be provided via existingSecret
+  apiKey: ""
+  # API URL (optional, defaults to https://api.opstrails.dev)
+  apiUrl: ""
+  # Use an existing Kubernetes secret for the API key
+  existingSecret: ""
+  existingSecretKey: "api-key"
+
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+
+resources:
+  limits:
+    cpu: 100m
+    memory: 128Mi
+  requests:
+    cpu: 50m
+    memory: 64Mi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

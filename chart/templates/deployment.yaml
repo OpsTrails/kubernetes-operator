@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "opstrails-operator.fullname" . }}
+  labels:
+    {{- include "opstrails-operator.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "opstrails-operator.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "opstrails-operator.selectorLabels" . | nindent 8 }}
+    spec:
+      serviceAccountName: {{ include "opstrails-operator.serviceAccountName" . }}
+      containers:
+        - name: operator
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args:
+            - --metrics-bind-address=:8080
+            {{- if .Values.opstrails.apiUrl }}
+            - --api-url={{ .Values.opstrails.apiUrl }}
+            {{- end }}
+          env:
+            - name: OPSTRAILS_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  {{- if .Values.opstrails.existingSecret }}
+                  name: {{ .Values.opstrails.existingSecret }}
+                  key: {{ .Values.opstrails.existingSecretKey }}
+                  {{- else }}
+                  name: {{ include "opstrails-operator.fullname" . }}
+                  key: api-key
+                  {{- end }}
+          ports:
+            - name: metrics
+              containerPort: 8080
+              protocol: TCP
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
